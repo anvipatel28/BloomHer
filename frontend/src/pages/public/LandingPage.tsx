@@ -52,62 +52,73 @@ const audiences = [
 export function LandingPage() {
   return (
     <div>
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(230,224,239,0.9),_transparent_42%),radial-gradient(circle_at_bottom_left,_rgba(243,230,227,0.8),_transparent_40%)]" />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-lavender">
+      <section className="relative min-h-[calc(100vh-4rem)] overflow-hidden">
+        {/* Background video */}
+        <video
+          className="absolute inset-0 h-full w-full object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+        >
+          <source src="/bloomher-hero.mp4" type="video/mp4" />
+        </video>
+
+        {/* Dark overlay for readability */}
+        <div className="absolute inset-0 bg-black/10" />
+
+
+        {/* Soft gradient */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-black/10 to-transparent" />
+
+        {/* Hero content */}
+        <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl items-center px-4 py-16 sm:px-6 lg:py-24">
+          <div className="max-w-2xl text-white">
+
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-white/80">
               BloomHer
             </p>
-            <h1 className="mt-4 font-display text-4xl leading-tight text-ink sm:text-5xl lg:text-6xl">
-              Supporting mothers through every stage of motherhood.
+
+            <h1 className="mt-5 font-display text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
+              Supporting mothers
+              <span className="block text-white/90">
+                through every stage.
+              </span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-              BloomHer is an AI-assisted platform for maternal mental-health screening, monitoring,
-              and early support during pregnancy and after childbirth. It helps families and care
-              teams stay connected — without replacing human care.
+
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+              BloomHer is an AI-assisted platform for maternal wellbeing,
+              screening, monitoring, and early support during pregnancy and
+              after childbirth. It helps mothers and care teams stay connected
+              without replacing human care.
             </p>
+
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/register">
-                <Button size="lg">Create a demo account</Button>
-              </Link>
-              <Link to="/about">
-                <Button size="lg" variant="secondary">
-                  How BloomHer works
+                <Button
+                  size="lg"
+                  className="bg-white text-ink hover:bg-white/90"
+                >
+                  Get started
                 </Button>
               </Link>
-            </div>
-            <div className="mt-8 max-w-xl">
-              <SafetyNotice />
-            </div>
-          </div>
 
-          <Card className="self-center bg-white/95 p-2">
-            <CardHeader>
-              <CardTitle>A calm place to ask for support</CardTitle>
-              <CardDescription>
-                Demo navigation is ready for three roles. No medical conclusions are generated in this
-                MVP.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-3">
-              {[
-                ['Mother', 'Check-ins, history, resources, follow-up status'],
-                ['ASHA worker', 'Caseload, home visits, referral coordination'],
-                ['Healthcare professional', 'Referred conversations awaiting review'],
-              ].map(([role, detail]) => (
-                <div key={role} className="rounded-2xl bg-canvas px-4 py-3">
-                  <p className="text-sm font-medium">{role}</p>
-                  <p className="text-sm text-ink-muted">{detail}</p>
-                </div>
-              ))}
-              <Link to="/login" className="pt-1">
-                <Button variant="sage" className="w-full">
-                  Open the demo
+              <Link to="/login">
+                <Button
+                  size="lg"
+                  variant="secondary"
+                  className="border-white/40 bg-white/10 text-white hover:bg-white/20"
+                >
+                  Sign in
                 </Button>
               </Link>
-            </CardContent>
-          </Card>
+            </div>
+
+            <p className="mt-5 max-w-lg text-xs leading-relaxed text-white/70">
+              Screening support, continuous monitoring, and human follow-up —
+              never a replacement for professional care.
+            </p>
+          </div>
         </div>
       </section>
 

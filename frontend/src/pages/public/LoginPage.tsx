@@ -3,109 +3,202 @@ import { Link, useNavigate } from 'react-router-dom'
 import { PageHeader } from '@/components/PageHeader'
 import { SafetyNotice } from '@/components/SafetyNotice'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/context/AuthContext'
-import { demoUsers, roleHomePath } from '@/data/mock'
+import { roleHomePath } from '@/data/mock'
 import type { UserRole } from '@/types'
 
-const roleOptions: { role: UserRole; label: string; detail: string }[] = [
-  { role: 'mother', label: 'Mother', detail: demoUsers.mother.name },
-  { role: 'asha', label: 'ASHA worker', detail: demoUsers.asha.name },
-  { role: 'professional', label: 'Healthcare professional', detail: demoUsers.professional.name },
+const roleOptions: {
+  role: UserRole
+  label: string
+}[] = [
+  {
+    role: 'mother',
+    label: 'Mother',
+  },
+  {
+    role: 'asha',
+    label: 'ASHA worker',
+  },
+  {
+    role: 'professional',
+    label: 'Healthcare professional',
+  },
 ]
 
 export function LoginPage() {
-  const { signIn } = useAuth()
+  const { setUserFromBackend } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('ananya@demo.bloomher')
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [role, setRole] = useState<UserRole>('mother')
 
-  function enter(nextRole: UserRole) {
-    signIn(nextRole)
-    navigate(roleHomePath[nextRole])
-  }
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    signIn(role, undefined, email)
-    navigate(roleHomePath[role])
+
+    try {
+      setLoading(true)
+      setError(null)
+
+      const response = await fetch(
+        'http://127.0.0.1:8000/auth/login',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            email,
+            password,
+            role,
+          }),
+        },
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail || 'Unable to sign in.',
+        )
+      }
+
+      setUserFromBackend(data.user)
+
+      navigate(roleHomePath[data.user.role as UserRole])
+    } catch (err) {
+      console.error(err)
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to sign in. Please try again.',
+      )
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <PageHeader
         eyebrow="Sign in"
-        title="Open a demo workspace"
-        description="Authentication is mocked for this stage. Choose a role to walk through that experience. Nothing here is connected to a real clinic record."
+        title="Welcome back"
+        description="Sign in with the account you created on BloomHer."
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_0.9fr]">
+      <div className="mx-auto max-w-xl">
         <Card className="p-6">
-          <form className="grid gap-4" onSubmit={onSubmit}>
+          <form
+            className="grid gap-5"
+            onSubmit={onSubmit}
+          >
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">
+                Email
+              </Label>
+
               <Input
                 id="email"
                 type="email"
+                placeholder="you@example.com"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) =>
+                  setEmail(event.target.value)
+                }
                 required
               />
             </div>
+
             <div>
-              <Label htmlFor="role">Role</Label>
-              <div className="grid gap-2">
+              <Label htmlFor="password">
+                Password
+              </Label>
+
+              <Input
+                id="password"
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) =>
+                  setPassword(event.target.value)
+                }
+                required
+              />
+            </div>
+
+            <div>
+              <Label>
+                Sign in as
+              </Label>
+
+              <div className="mt-2 grid gap-2">
                 {roleOptions.map((option) => (
                   <label
                     key={option.role}
                     className={`flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-sm ${
-                      role === option.role ? 'border-lavender bg-lavender-mist/60' : 'border-line'
+                      role === option.role
+                        ? 'border-lavender bg-lavender-mist/60'
+                        : 'border-line'
                     }`}
                   >
-                    <span>
-                      <span className="font-medium">{option.label}</span>
-                      <span className="mt-0.5 block text-ink-muted">{option.detail}</span>
+                    <span className="font-medium">
+                      {option.label}
                     </span>
+
                     <input
                       type="radio"
                       name="role"
                       className="accent-lavender"
-                      checked={role === option.role}
-                      onChange={() => setRole(option.role)}
+                      checked={
+                        role === option.role
+                      }
+                      onChange={() =>
+                        setRole(option.role)
+                      }
                     />
                   </label>
                 ))}
               </div>
             </div>
-            <Button type="submit" className="mt-2">
-              Continue
+
+            {error && (
+              <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
+                <p className="text-sm font-medium text-red-900">
+                  {error}
+                </p>
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              className="mt-1"
+              disabled={loading}
+            >
+              {loading
+                ? 'Signing in...'
+                : 'Sign in'}
             </Button>
           </form>
-          <p className="mt-4 text-sm text-ink-muted">
+
+          <p className="mt-5 text-sm text-ink-muted">
             New here?{' '}
-            <Link to="/register" className="text-lavender underline-offset-2 hover:underline">
-              Create a demo profile
+            <Link
+              to="/register"
+              className="text-lavender underline-offset-2 hover:underline"
+            >
+              Create an account
             </Link>
           </p>
         </Card>
 
-        <div className="grid gap-3 content-start">
-          <p className="text-sm font-medium">Quick demo entry</p>
-          {roleOptions.map((option) => (
-            <Card key={option.role}>
-              <CardContent className="flex items-center justify-between gap-3 py-5">
-                <div>
-                  <p className="font-medium">{option.label}</p>
-                  <p className="text-sm text-ink-muted">{option.detail}</p>
-                </div>
-                <Button size="sm" variant="secondary" onClick={() => enter(option.role)}>
-                  Enter
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="mt-4">
           <SafetyNotice compact />
         </div>
       </div>
